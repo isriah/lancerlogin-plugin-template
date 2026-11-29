@@ -3,7 +3,7 @@
   "title": "LancerLogin Example Module plugin",
   "core": {
     "repository": "isriah/LancerLogin",
-    "tag": "v2.1.0-beta.15",
-    "commit": "d0459ed4a765b67d1262623a3e1771d2e71ef2bb"
+    "tag": "v2.1.0-beta.16",
+    "commit": "60d7df0f98b4c2ecc64287e8d2e10d0990642ba8"
   }
 }
