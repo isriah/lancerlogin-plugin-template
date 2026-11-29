@@ -7,7 +7,7 @@ A minimal, working LancerLogin module plugin to start from. It adds an **Example
 - one API route family, `/admin/example-module` (`GET` and `POST /admin/example-module/notes`);
 - one forward-only migration that creates the `example_module_notes` table;
 - a backup contribution, so notes are included in portable backups, and cleanup steps for retained-data deletion;
-- unit tests, a Verify workflow that composes the plugin into LancerLogin Core and typechecks and builds it, and the release and nightly workflows the official plugins use.
+- unit tests, a Verify workflow that composes the plugin into LancerLogin Core and typechecks and builds it, and the release workflow the official plugins use.
 
 LancerLogin composes a plugin into an installation's own build at an exact commit. For how to write plugins, see [Writing a plugin](https://github.com/isriah/LancerLogin/blob/main/docs/PLUGIN-AUTHORING.md) in isriah/LancerLogin, and [Module plugins](https://github.com/isriah/LancerLogin/blob/main/docs/MODULE-PLUGINS.md) there for how plugins are selected, composed, updated and removed. Three published plugins are larger examples of the same structure: [isriah/lancerlogin-outreach](https://github.com/isriah/lancerlogin-outreach), [isriah/lancerlogin-carpool](https://github.com/isriah/lancerlogin-carpool) and [isriah/lancerlogin-visits](https://github.com/isriah/lancerlogin-visits).
 
@@ -62,7 +62,7 @@ The command composes the plugin folder as it is, uncommitted changes included, w
 | `migrations/` | Forward-only SQL migrations numbered from `0001`, and `reviewed.json` with each file's SHA-256 |
 | `tests/` | Unit tests (`npm test`) |
 | `scripts/verify-with-core.mjs` | Composes this commit into a Core checkout, then typechecks and builds it |
-| `scripts/plugin-release.mjs`, `scripts/release-policy.mjs` | Release, nightly and version rules, the same as the official plugins |
+| `scripts/plugin-release.mjs`, `scripts/release-policy.mjs` | Release and version rules, the same as the official plugins |
 | `.github/plugin-release.json` | Repository, release title and pinned Core |
 
 Rules Core enforces when it composes the plugin: plugin code imports only `@lancerlogin/module-sdk`, React and its own declared dependencies, never Core source; every table, index and trigger starts with the table prefix; API routes live under `/admin/<module ID>`, `/public/<module ID>` or `/module-setup/<module ID>`; every table is either backed up or declared non-portable; migrations are never edited once released.
@@ -104,9 +104,8 @@ Releases follow LancerLogin's rules. The highest version wins, never the most re
 
 | Track | Tags | Offered to | Use for |
 | --- | --- | --- | --- |
-| Stable | `vX.Y.Z` | Stable, Beta and Nightly | Production installations |
-| Beta | `vX.Y.Z-beta.N`, GitHub prerelease | Beta and Nightly | Installations that opted in to early releases |
-| Nightly | `vX.Y.Z-nightly.YYYYMMDD`, GitHub prerelease | Nightly only | **Test installations only** |
+| Stable | `vX.Y.Z` | Stable and Beta | Production installations |
+| Beta | `vX.Y.Z-beta.N`, GitHub prerelease | Beta | Installations that opted in to early releases |
 
 1. On `main`, set `package.json` `version`, add `docs/releases/vX.Y.Z.md` (title `# <title from plugin-release.json> vX.Y.Z`, a short summary, then **Bugs fixed**, **Features added** and **Features removed**, writing `None.` for an empty section) and a `## [X.Y.Z] - YYYY-MM-DD` entry in `CHANGELOG.md`. Commit them as `Release vX.Y.Z`.
 2. Wait for **Verify** to pass for that exact commit on `main`.
@@ -115,7 +114,7 @@ Releases follow LancerLogin's rules. The highest version wins, never the most re
 5. Publish from a checkout of the repository with your GitHub CLI login: `node scripts/plugin-release.mjs publish vX.Y.Z` to check, then `node scripts/plugin-release.mjs publish vX.Y.Z --publish`. Publication requires immutable releases, rechecks the tag, commit, Verify run and notes, publishes beta releases as prereleases, and makes a stable release Latest only when it is higher than the current Latest.
 6. Installations adopt the release by updating their pin, for example with `npm run plugins:resolve`.
 
-**Nightly plugin build** (`.github/workflows/nightly.yml`) runs daily and on demand from `main`. It publishes `vX.Y.Z-nightly.YYYYMMDD` only when `main` has commits that are not in any release and Verify passed for that exact commit. Nightly builds never become Latest and are never offered to the Stable or Beta tracks. The release and nightly workflows do nothing in the template repository itself; they run in repositories created from it.
+The release workflow does nothing in the template repository itself; it runs in repositories created from it.
 
 ## License
 
